@@ -18,10 +18,74 @@ half_add_sub.v	Arithmetic-circuit RTL
 half_add_sub_tb.v	Stimulus and VCD generation
 
 ### Verilog Program
-```
+```// gedit half_add_sub.v 
+module half_adder ( 
+input  wire A, 
+input  wire B, 
+output wire Sum, 
+output wire Carry 
+); 
+assign Sum 
+  = A ^ B; 
+assign Carry = A & B; 
+endmodule 
+module half_subtractor ( 
+input  wire A, 
+input  wire B, 
+output wire Diff, 
+output wire Borrow 
+); 
+assign Diff   = A ^ B;
+  // XOR 
+  // AND 
+      // XOR 
+assign Borrow = (~A) & B;  // A' . B 
+endmodule
 ```
 ### Testbench Program
 
+// gedit tb3.v 
+module tb3; 
+reg A, B; 
+wire Sum, Carry; 
+wire Diff, Borrow; 
+
+// Instantiate the Half Adder 
+half_adder ha_uut ( 
+.A(A), 
+.B(B), 
+.Sum(Sum), 
+.Carry(Carry) 
+); 
+
+// Instantiate the Half Subtractor 
+half_subtractor hs_uut ( 
+.A(A), 
+.B(B), 
+.Diff(Diff), 
+.Borrow(Borrow) 
+); 
+initial begin 
+
+// ---- VCD dump setup ---- 
+$dumpfile("half_add_sub.vcd");  
+$dumpvars(0, tb3);                
+hierarchy 
+
+ // name of the VCD file to be generated 
+
+// dump all signals in this testbench 
+
+// ---- Apply all 4 input combinations ---- 
+$monitor("Time=%0t A=%b B=%b | Sum=%b Carry=%b | Diff=%b Borrow=%b", 
+$time, A, B, Sum, Carry, Diff, Borrow); 
+A = 0; B = 0; #10; 
+A = 0; B = 1; #10; 
+A = 1; B = 0; #10; 
+A = 1; B = 1; #10; 
+#10 $finish; 
+end 
+endmodule
 
 ### Truth Table
 
@@ -85,26 +149,8 @@ The design was compiled and simulated using Synopsys VCS, and the functionality 
 
 ### Output
 
+<img width="1600" height="682" alt="WhatsApp Image 2026-11-07 at 10 43 37 AM" src="https://github.com/user-attachments/assets/3d73f0bf-1bb8-4f61-ae05-c871e1b19f55" />
 
-### Viva-Voce Questions
-
-•	What is a Half Adder, and what are its limitations compared to a Full Adder?
-
-•	What is a Half Subtractor, and what does the Borrow output signify?
-
-•	Why is the Sum/Difference expression identical (A⊕B) for both circuits, while Carry and Borrow differ?
-
-•	What gate realizes the XOR function, and why is it central to both circuits?
-
-•	What is the purpose of a Verilog testbench?
-
-•	Why is a VCD file generated, and what does $dumpvars(0, tb) do?
-
-•	What is the purpose of ./simv?
-
-•	What is the difference between simulation and synthesis?
-
-•	How would you extend this design to a Full Adder/Full Subtractor?
 
 ### Result
 
